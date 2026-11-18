@@ -57,32 +57,8 @@ class SSTTestCase(unittest.TestCase):
         self.testname = methodName
         parent_module_path: str = os.path.dirname(sys.modules[self.__class__.__module__].__file__)  # type: ignore [assignment,type-var]
         self._testsuite_dirpath = parent_module_path
-        self.initializeClass(self.testname)
         self._start_test_time = time.time()
         self._stop_test_time = time.time()
-
-###
-
-    def initializeClass(self, testname: str) -> None:
-        """ The method is called by the Frameworks immediately before class is
-        initialized.
-
-        **NOTICE**:
-            If a derived class defines its own copy of this method, this
-            method (the parent method) MUST be called for proper operation
-            of the testing frameworks
-
-        **NOTE**:
-            (Single Thread Testing) - Called by frameworks.
-            (Concurrent Thread Testing) - Called by frameworks.
-
-        Args:
-            testname (str): Name of the test being initialized
-        """
-        # Placeholder method for overridden method in derived class
-        from warnings import warn
-        warn("initializeClass() is deprecated and will be removed in SST 15.",
-             DeprecationWarning, stacklevel=2)
 
 ###
 
