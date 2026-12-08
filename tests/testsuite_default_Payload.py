@@ -32,56 +32,31 @@ class testcase_Payload(SSTTestCase):
     def test_Payload(self):
         self.payload_test_template("default")
 
-    # Transfers between ranks with small and medium maximum MPI message sizes, so that the serialized data is split
-    # into many messages, and the receive buffers have to grow. The serial and parallel (multithreaded) rank syncs are
-    # both tested.
-    @unittest.skipIf(not have_mpi, "MPI is not included as part of this build")
-    def test_Payload_r2(self):
-        self.payload_test_template("r2", num_ranks=2, num_threads=1)
-
-    @unittest.skipIf(not have_mpi, "MPI is not included as part of this build")
-    def test_Payload_r2_small_messages(self):
-        self.payload_test_template("r2_small_messages", num_ranks=2, num_threads=1, max_message_size="64B")
-
-    @unittest.skipIf(not have_mpi, "MPI is not included as part of this build")
-    def test_Payload_r2_medium_messages(self):
-        self.payload_test_template("r2_medium_messages", num_ranks=2, num_threads=1, max_message_size="8KiB")
-
-    @unittest.skipIf(not have_mpi, "MPI is not included as part of this build")
-    def test_Payload_r2t2_small_messages(self):
-        self.payload_test_template("r2t2_small_messages", num_ranks=2, num_threads=2, max_message_size="64B")
-
-    @unittest.skipIf(not have_mpi, "MPI is not included as part of this build")
-    def test_Payload_r2t2_medium_messages(self):
-        self.payload_test_template("r2t2_medium_messages", num_ranks=2, num_threads=2, max_message_size="8Ki")
-
     # Much larger transfers during init and setup than during the run phase. The sync buffers grow large during init
     # and setup, and are released after the events sent during setup have been exchanged.
     def test_Payload_large_setup(self):
         self.payload_test_template("large_setup", scenario="large_setup")
 
+    # Small and medium maximum MPI message sizes, so that the serialized data sent between ranks is split into many
+    # messages, and the receive buffers have to grow. The message size only affects transfers between ranks.
     @unittest.skipIf(not have_mpi, "MPI is not included as part of this build")
-    def test_Payload_large_setup_r2(self):
-        self.payload_test_template("large_setup_r2", num_ranks=2, num_threads=1, scenario="large_setup")
+    @unittest.skipIf(testing_check_get_num_ranks() < 2, "Test only applies to multi-rank runs")
+    def test_Payload_small_messages(self):
+        self.payload_test_template("small_messages", max_message_size="64B")
 
     @unittest.skipIf(not have_mpi, "MPI is not included as part of this build")
-    def test_Payload_large_setup_r2_medium_messages(self):
-        self.payload_test_template("large_setup_r2_medium_messages", num_ranks=2, num_threads=1,
-                                   max_message_size="8KiB", scenario="large_setup")
+    @unittest.skipIf(testing_check_get_num_ranks() < 2, "Test only applies to multi-rank runs")
+    def test_Payload_medium_messages(self):
+        self.payload_test_template("medium_messages", max_message_size="8Ki")
 
     @unittest.skipIf(not have_mpi, "MPI is not included as part of this build")
-    def test_Payload_large_setup_r2t2(self):
-        self.payload_test_template("large_setup_r2t2", num_ranks=2, num_threads=2, scenario="large_setup")
-
-    @unittest.skipIf(not have_mpi, "MPI is not included as part of this build")
-    def test_Payload_large_setup_r2t2_medium_messages(self):
-        self.payload_test_template("large_setup_r2t2_medium_messages", num_ranks=2, num_threads=2,
-                                   max_message_size="8KiB", scenario="large_setup")
+    @unittest.skipIf(testing_check_get_num_ranks() < 2, "Test only applies to multi-rank runs")
+    def test_Payload_large_setup_medium_messages(self):
+        self.payload_test_template("large_setup_medium_messages", max_message_size="8KiB", scenario="large_setup")
 
 #####
 
-    def payload_test_template(self, testtype, num_ranks=None, num_threads=None, max_message_size=None,
-                              scenario="default"):
+    def payload_test_template(self, testtype, max_message_size=None, scenario="default"):
         testsuitedir = self.get_testsuite_dir()
         outdir = test_output_get_run_dir()
 
@@ -96,7 +71,7 @@ class testcase_Payload(SSTTestCase):
         if max_message_size is not None:
             options += " --mpi-max-message-size={0}".format(max_message_size)
 
-        self.run_sst(sdlfile, outfile, other_args=options, num_ranks=num_ranks, num_threads=num_threads)
+        self.run_sst(sdlfile, outfile, other_args=options)
 
         # The output of each component is the same regardless of the number of ranks and threads, but its order is not
         cmp_result = testing_compare_filtered_diff(testtype, outfile, reffile, sort=True)
