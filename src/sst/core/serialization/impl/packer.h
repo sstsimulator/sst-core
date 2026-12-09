@@ -64,7 +64,8 @@ public:
             size = 0;
         using ELEM_T = std::conditional_t<std::is_void_v<T>, char, T>; // Use char if T == void
         pack(size);
-        packer().write(buffer, size * sizeof(ELEM_T));
+        // buffer may be nullptr when size is 0, and memcpy must not be passed a null pointer even if its size is 0
+        if ( size != 0 ) packer().write(buffer, size * sizeof(ELEM_T));
     }
 
     // Defined in packer.cc, so that it is not inlined into serializer::string()

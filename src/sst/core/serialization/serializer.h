@@ -23,6 +23,7 @@
 #undef SST_INCLUDING_SERIALIZER_H
 
 #include "sst/core/serialization/chunked_buffer.h"
+#include "sst/core/sst_types.h"
 #include "sst/core/warnmacros.h"
 
 #include <cstddef>
@@ -202,7 +203,7 @@ private:
     template <size_t INDEX>
     std::variant_alternative_t<INDEX, ser_variant_t>& active()
     {
-        if ( __builtin_expect(ser_.index() != INDEX, 0) ) modeMismatch();
+        if ( UNLIKELY(ser_.index() != INDEX) ) modeMismatch();
         return *std::get_if<INDEX>(&ser_);
     }
 

@@ -250,9 +250,10 @@ RankSyncSerialSkip::exchangeEvents()
 {
 #ifdef SST_CONFIG_HAVE_MPI
     // Each send uses one request per chunk, plus one if the remote buffer has to grow
-    std::vector<MPI_Request> sreqs;
-    std::vector<MPI_Request> rreqs(comm_map.size());
-    int                      rreq_count = 0;
+    std::vector<MPI_Request>          sreqs;
+    std::vector<MPI_Request>          rreqs(comm_map.size());
+    std::vector<comm_map_t::iterator> rpairs(comm_map.size());
+    int                               rreq_count = 0;
 
     Simulation* sim = Simulation::getSimulation();
 
@@ -269,20 +270,22 @@ RankSyncSerialSkip::exchangeEvents()
         i->second.squeue->sendData(i->first /*dest*/, 1, 2, i->second.remote_size, sreqs);
 
         // Post all the receives for the first messages
+        rpairs[rreq_count] = i;
         i->second.rbuf.postFirstRecv(i->first, 1, &rreqs[rreq_count++]);
     }
 
-    // Wait for all the first messages, then post the receives for the remaining messages and wait for those
+    // As each first message arrives, post the receives for the remaining messages from that rank, so that they can
+    // arrive while waiting for the other first messages. Then wait for all of the remaining messages.
     SimTime_t current_cycle = sim->getCurrentSimCycle();
 
-    auto waitStart = SST::Core::Profile::now();
-    MPI_Waitall(rreq_count, rreqs.data(), MPI_STATUSES_IGNORE);
-
-    rreqs.clear();
-    for ( comm_map_t::iterator i = comm_map.begin(); i != comm_map.end(); ++i ) {
-        i->second.rbuf.postRemainingRecvs(i->first, 2, rreqs);
+    auto                     waitStart = SST::Core::Profile::now();
+    std::vector<MPI_Request> rest_reqs;
+    for ( int n = 0; n < rreq_count; ++n ) {
+        int index = MPI_UNDEFINED;
+        MPI_Waitany(rreq_count, rreqs.data(), &index, MPI_STATUS_IGNORE);
+        rpairs[index]->second.rbuf.postRemainingRecvs(rpairs[index]->first, 2, rest_reqs);
     }
-    MPI_Waitall(rreqs.size(), rreqs.data(), MPI_STATUSES_IGNORE);
+    MPI_Waitall(rest_reqs.size(), rest_reqs.data(), MPI_STATUSES_IGNORE);
     mpiWaitTime += SST::Core::Profile::getElapsed(waitStart);
 
     for ( comm_map_t::iterator i = comm_map.begin(); i != comm_map.end(); ++i ) {
@@ -347,8 +350,9 @@ RankSyncSerialSkip::exchangeLinkUntimedData(int UNUSED_WO_MPI(thread), std::atom
 
     // Each send uses one request per chunk, plus one if the remote buffer has to grow
     std::vector<MPI_Request> sreqs;
-    std::vector<MPI_Request> rreqs(comm_map.size());
-    int                      rreq_count = 0;
+    std::vector<MPI_Request>          rreqs(comm_map.size());
+    std::vector<comm_map_t::iterator> rpairs(comm_map.size());
+    int                               rreq_count = 0;
 
     for ( comm_map_t::iterator i = comm_map.begin(); i != comm_map.end(); ++i ) {
 

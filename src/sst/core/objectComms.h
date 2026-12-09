@@ -25,7 +25,10 @@
 namespace SST::Comms {
 
 namespace pvt {
-// Maximum size of a single MPI message used by broadcast(), send() and recv()
+// Maximum size of a single MPI message used by broadcast(), send() and recv(). This is a global, rather than being read
+// from the Config, because Comms is a set of free functions, and broadcast() is used to distribute the Config itself
+// before every rank has it. It is set once on every rank, after the Config has been broadcast, and is only read after
+// that.
 inline size_t max_message_size = 256 * 1024 * 1024;
 } // namespace pvt
 
@@ -37,10 +40,15 @@ inline size_t max_message_size = 256 * 1024 * 1024;
    broadcast(), send() and recv() send the sender's size along with the data, so they work even if the ranks do not
    agree on it. This is needed to broadcast the Config itself, before the other ranks know the option's value. The rank
    sync requires every rank to use the same size, which is ensured by setting it after the Config has been broadcast.
+
+   The size must be between 64 bytes and INT_MAX, the same limits as the mpi-max-message-size option, and
+   std::invalid_argument is thrown if it is not.
 */
 inline void
 setMaxMessageSize(size_t size)
 {
+    if ( size < 64 || size > static_cast<size_t>(std::numeric_limits<int>::max()) )
+        throw std::invalid_argument("Comms::setMaxMessageSize: size must be between 64 bytes and INT_MAX");
     pvt::max_message_size = size;
 }
 
@@ -111,14 +119,14 @@ recv(int src, int tag, dataType& data)
     MPI_Status status;
     MPI_Recv(info, 2, MPI_UINT64_T, src, tag, MPI_COMM_WORLD, &status);
 
-    // Now get each chunk of the data. The chunks are received from the rank which sent the size, in case src is
-    // MPI_ANY_SOURCE.
+    // Now get each chunk of the data. The chunks are received from the rank which sent the size, with the tag of the
+    // size message, in case src is MPI_ANY_SOURCE or tag is MPI_ANY_TAG.
     Core::Serialization::chunked_buffer buffer(info[1]);
     buffer.resize(info[0]);
 
     for ( size_t i = 0; i < buffer.num_chunks(); ++i )
-        MPI_Recv(buffer.chunk_data(i), static_cast<int>(buffer.chunk_bytes(i)), MPI_BYTE, status.MPI_SOURCE, tag,
-            MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        MPI_Recv(buffer.chunk_data(i), static_cast<int>(buffer.chunk_bytes(i)), MPI_BYTE, status.MPI_SOURCE,
+            status.MPI_TAG, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
 
     // Now deserialize data
     Comms::deserialize(buffer, data);

@@ -24,6 +24,7 @@ EXTRA_DIST += \
     tests/testsuite_default_DebugConsole.py \
     tests/testsuite_default_Links.py \
     tests/testsuite_default_MemPoolTest.py \
+    tests/testsuite_default_MpiMessageSize.py \
     tests/testsuite_default_Module.py \
     tests/testsuite_default_Output.py \
     tests/testsuite_default_ParamComponent.py \

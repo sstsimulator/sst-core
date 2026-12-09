@@ -484,13 +484,15 @@ RankSyncParallelSkip::exchangeOnThread0(bool untimed)
     SimTime_t current_cycle = Simulation::getSimulation()->getCurrentSimCycle();
 
     // Each send uses one request per chunk, plus one if the remote buffer has to grow
-    std::vector<MPI_Request> sreqs;
-    std::vector<MPI_Request> rreqs(comm_recv_map.size());
-    int                      rreq_count = 0;
+    std::vector<MPI_Request>               sreqs;
+    std::vector<MPI_Request>               rreqs(comm_recv_map.size());
+    std::vector<comm_recv_map_t::iterator> rpairs(comm_recv_map.size());
+    int                                    rreq_count = 0;
 
     for ( auto i = comm_recv_map.begin(); i != comm_recv_map.end(); ++i ) {
         // Post all the receives for the first messages
-        int tag = 2 * i->second.local_thread;
+        int tag            = 2 * i->second.local_thread;
+        rpairs[rreq_count] = i;
         i->second.rbuf.postFirstRecv(i->second.remote_rank, tag, &rreqs[rreq_count++]);
     }
 
@@ -504,14 +506,16 @@ RankSyncParallelSkip::exchangeOnThread0(bool untimed)
         i->second.squeue->sendData(i->second.to_rank.rank /*dest*/, tag, tag + 1, i->second.remote_size, sreqs);
     }
 
-    // Wait for all the first messages, then post the receives for the remaining messages and wait for those
-    MPI_Waitall(rreq_count, rreqs.data(), MPI_STATUSES_IGNORE);
-
-    rreqs.clear();
-    for ( auto i = comm_recv_map.begin(); i != comm_recv_map.end(); ++i ) {
-        i->second.rbuf.postRemainingRecvs(i->second.remote_rank, 2 * i->second.local_thread + 1, rreqs);
+    // As each first message arrives, post the receives for the remaining messages from that rank, so that they can
+    // arrive while waiting for the other first messages. Then wait for all of the remaining messages.
+    std::vector<MPI_Request> rest_reqs;
+    for ( int n = 0; n < rreq_count; ++n ) {
+        int index = MPI_UNDEFINED;
+        MPI_Waitany(rreq_count, rreqs.data(), &index, MPI_STATUS_IGNORE);
+        auto& recv = rpairs[index]->second;
+        recv.rbuf.postRemainingRecvs(recv.remote_rank, 2 * recv.local_thread + 1, rest_reqs);
     }
-    MPI_Waitall(rreqs.size(), rreqs.data(), MPI_STATUSES_IGNORE);
+    MPI_Waitall(rest_reqs.size(), rest_reqs.data(), MPI_STATUSES_IGNORE);
 
     for ( auto i = comm_recv_map.begin(); i != comm_recv_map.end(); ++i ) {
 
