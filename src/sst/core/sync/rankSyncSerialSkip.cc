@@ -349,7 +349,7 @@ RankSyncSerialSkip::exchangeLinkUntimedData(int UNUSED_WO_MPI(thread), std::atom
     }
 
     // Each send uses one request per chunk, plus one if the remote buffer has to grow
-    std::vector<MPI_Request> sreqs;
+    std::vector<MPI_Request>          sreqs;
     std::vector<MPI_Request>          rreqs(comm_map.size());
     std::vector<comm_map_t::iterator> rpairs(comm_map.size());
     int                               rreq_count = 0;
