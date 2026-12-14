@@ -314,7 +314,9 @@ private:
     static constexpr size_t kMinTailSize = 64;
 
     // Cached tail size limit, recomputed only when the map becomes fully
-    // sorted, so out-of-order inserts never pay for a sqrt.
+    // sorted, so out-of-order inserts never pay for a sqrt.  erase()
+    // deliberately leaves it alone; any drift is corrected at the next
+    // merge.
     mutable size_t tailLimit_ = kMinTailSize;
 
     void updateTailLimit() const
@@ -869,6 +871,7 @@ public:
         data.resize(write_ptr);
         data.shrink_to_fit();
         boundary_ = data.size();
+        updateTailLimit();
     }
 };
 
@@ -885,7 +888,8 @@ public:
     {
         SST_SER(v.data, options);
         SST_SER(v.boundary_);
-        SST_SER(v.tailLimit_);
+        // tailLimit_ is derived from the size, so recompute it rather than serializing it
+        if ( ser.mode() == SST::Core::Serialization::serializer::UNPACK ) v.updateTailLimit();
     }
 };
 } // namespace SST::Core::Serialization
