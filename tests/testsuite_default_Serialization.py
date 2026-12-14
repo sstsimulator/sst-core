@@ -104,7 +104,7 @@ class testcase_Serialization(SSTTestCase):
 
     def test_Serialization_stdmem(self):
         self.serialization_test_template("stdmem")
-    
+
     def test_Serialization_sparsevectormap(self):
         self.serialization_test_template("sparsevectormap")
 
