@@ -35,6 +35,8 @@ libcoreTestElement_la_SOURCES = \
 	testElements/coreTest_SharedObjectComponent.cc \
 	testElements/coreTest_SubComponent.h \
 	testElements/coreTest_SubComponent.cc \
+	testElements/coreTest_SparseVectorMap.h \
+	testElements/coreTest_SparseVectorMap.cc \
 	testElements/coreTest_Module.h \
 	testElements/coreTest_Module.cc \
 	testElements/coreTest_ParamComponent.h \
@@ -49,6 +51,8 @@ libcoreTestElement_la_SOURCES = \
 	testElements/coreTest_Checkpoint.cc \
 	testElements/coreTest_OverheadMeasure.h \
 	testElements/coreTest_OverheadMeasure.cc \
+	testElements/coreTest_Payload.h \
+	testElements/coreTest_Payload.cc \
         testElements/message_mesh/messageEvent.h \
 	testElements/message_mesh/enclosingComponent.h \
 	testElements/message_mesh/enclosingComponent.cc

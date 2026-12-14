@@ -25,10 +25,12 @@ add_library(
   coreTest_MessageGeneratorComponent.cc
   coreTest_Module.cc
   coreTest_ParamComponent.cc
+  coreTest_Payload.cc
   coreTest_PerfComponent.cc
   coreTest_RNGComponent.cc
   coreTest_Serialization.cc
   coreTest_SharedObjectComponent.cc
+  coreTest_SparseVectorMap.cc
   coreTest_StatisticsComponent.cc
   coreTest_SubComponent.cc)
 
