@@ -75,9 +75,7 @@ class testcase_SparseVectorMap(SSTTestCase):
         outfile = "{0}/test_SparseVectorMap_{1}.out".format(outdir, testtype)
 
         options = "--run-mode=init --model-options=\"{0}\"".format(testtype)
-        # The tests run entirely within the component constructor, so a
-        # single serial run is sufficient
-        self.run_sst(sdlfile, outfile, num_ranks=1, num_threads=1, other_args=options)
+        self.run_sst(sdlfile, outfile, other_args=options)
 
         filter1 = StartsWithFilter("WARNING: No components are")
         cmp_result = testing_compare_filtered_diff("sparsevectormap_" + testtype, outfile, reffile, True, [filter1])

@@ -20,6 +20,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <type_traits>
 #include <vector>
 
 namespace SST {
@@ -74,10 +75,13 @@ public:
     struct Header
     {
         uint32_t mode;
-        uint32_t count;
+        uint32_t padding;     // Unused; keeps buffer_size 8-byte aligned
         uint64_t buffer_size; // Total size of the data, including this header
         uint64_t chunk_size;  // Maximum chunk size used by the sender
     };
+    // Header is sent as raw bytes, so its layout must stay fixed
+    static_assert(sizeof(Header) == 24, "RankSyncQueue::Header layout changed");
+    static_assert(std::is_trivially_copyable_v<Header>, "RankSyncQueue::Header must be trivially copyable");
 
     explicit RankSyncQueue(RankInfo to_rank);
     ~RankSyncQueue() = default;
