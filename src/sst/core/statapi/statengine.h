@@ -67,13 +67,35 @@ public:
     Statistic<T>* createStatistic(
         BaseComponent* comp, const std::string& stat_name, const std::string& stat_sub_id, Params& params)
     {
+#ifdef USE_PARAM_WARNINGS
+        // "type" is read before the statistic type is known, so check it against the base Statistic parameters
+        static const std::vector<std::string> base_names = [] {
+            std::vector<std::string> names;
+            for ( auto& param : Statistic<T>::ELI_getParams() )
+                names.push_back(param.name);
+            return names;
+        }();
+        params.pushAllowedKeys(base_names);
+#endif
         // Create a new statistic
-        std::string   type = params.find<std::string>("type", "sst.AccumulatorStatistic");
+        std::string type = params.find<std::string>("type", "sst.AccumulatorStatistic");
+#ifdef USE_PARAM_WARNINGS
+        params.popAllowedKeys();
+#endif
         Statistic<T>* stat =
             Factory::getFactory()->CreateWithParams<Statistic<T>>(type, params, comp, stat_name, stat_sub_id, params);
 
+#ifdef USE_PARAM_WARNINGS
+        // Registering reads statistic parameters outside the statistic's constructor, so check them against the
+        // statistic's own parameters too
+        const std::vector<std::string>* names = Factory::getFactory()->getParamNames<Statistic<T>>(type);
+        if ( names ) params.pushAllowedKeys(*names);
+#endif
         // Register with engine
         registerStatisticWithEngine(stat, params);
+#ifdef USE_PARAM_WARNINGS
+        if ( names ) params.popAllowedKeys();
+#endif
         return stat;
     }
 

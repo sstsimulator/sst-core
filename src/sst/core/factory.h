@@ -100,6 +100,28 @@ public:
         const std::string& name, RankInfo total_ranks, RankInfo my_rank, int verbosity);
 
     /**
+       Get the parameter names documented in the ELI for an element of the given base type.
+       @param type - Name of element in lib.name format
+       @return Documented parameter names, or nullptr if the element isn't found
+     */
+    template <class Base>
+    const std::vector<std::string>* getParamNames(const std::string& type)
+    {
+        std::string elemlib, elem;
+        std::tie(elemlib, elem) = parseLoadName(type);
+
+        std::stringstream err_os;
+        requireLibrary(elemlib, err_os);
+        std::lock_guard<std::recursive_mutex> lock(factoryMutex);
+
+        auto* lib = ELI::InfoDatabase::getLibrary<Base>(elemlib);
+        if ( !lib ) return nullptr;
+        auto* info = lib->getInfo(elem);
+        if ( !info ) return nullptr;
+        return &info->getParamNames();
+    }
+
+    /**
        Check to see if a given element type is loadable with a particular API
        @param name - Name of element to check in lib.name format
        @return True if loadable as the API specified as the template parameter
