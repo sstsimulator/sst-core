@@ -14,13 +14,13 @@
 #ifndef SST_CORE_RANKINFO_H
 #define SST_CORE_RANKINFO_H
 
-#include "sst/core/serialization/serializable.h"
+#include "sst/core/serialization/serialize.h"
 
 #include <cstdint>
 
 namespace SST {
 
-class RankInfo : public SST::Core::Serialization::serializable
+class RankInfo
 {
 public:
     static const uint32_t UNASSIGNED = (uint32_t)-1;
@@ -71,14 +71,11 @@ public:
         return rank >= other.rank;
     }
 
-    void serialize_order(SST::Core::Serialization::serializer& ser) override
+    void serialize_order(SST::Core::Serialization::serializer& ser)
     {
         SST_SER(rank);
         SST_SER(thread);
     }
-
-private:
-    ImplementSerializable(SST::RankInfo)
 };
 
 } // namespace SST

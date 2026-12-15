@@ -287,8 +287,7 @@ CheckpointRealTimeAction::begin(time_t scheduled_time)
 HeartbeatRealTimeAction::HeartbeatRealTimeAction() :
     RealTimeAction()
 {
-    RankInfo rank = getRank();
-    last_time_    = 0;
+    last_time_ = 0;
     if ( getRank().thread == 0 ) {
         exchange_barrier_.resize(getNumRanks().thread);
     }

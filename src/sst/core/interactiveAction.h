@@ -52,7 +52,6 @@ public:
         // If this is a serial job, insert this into
         // the time TimeVortex.  If it is parallel, then the
         // InteractiveAction is managed by the SyncManager.
-        RankInfo num_ranks = sim_->getNumRanks();
         // if (num_ranks.rank == 1 && num_ranks.thread == 1) {
         sim_->insertActivity(time, this);
         //}
