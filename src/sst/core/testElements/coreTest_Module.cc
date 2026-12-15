@@ -86,17 +86,19 @@ coreTestModuleLoader::coreTestModuleLoader(SST::ComponentId_t id, SST::Params& p
 
     Params      moduleParams;
     std::string defaultSeed = (rngType == "mersenne") ? "1447" : "57";
-    moduleParams.insert("seed", params.find<std::string>("seed", defaultSeed));
-    moduleParams.insert("seed_w", params.find<std::string>("seed_w", "0"));
-    moduleParams.insert("seed_z", params.find<std::string>("seed_z", "0"));
+    std::string seed        = params.find<std::string>("seed", defaultSeed);
+    std::string seed_w      = params.find<std::string>("seed_w", "0");
+    std::string seed_z      = params.find<std::string>("seed_z", "0");
+    moduleParams.insert("seed", seed);
+    moduleParams.insert("seed_w", seed_w);
+    moduleParams.insert("seed_z", seed_z);
 
     if ( rngType == "mersenne" || rngType == "xorshift" ) {
-        output->verbose(CALL_INFO, 1, 0, "Using %s Generator with seed: %s\n", rngType.c_str(),
-            moduleParams.find<std::string>("seed").c_str());
+        output->verbose(CALL_INFO, 1, 0, "Using %s Generator with seed: %s\n", rngType.c_str(), seed.c_str());
     }
     else if ( rngType == "marsaglia" ) {
-        output->verbose(CALL_INFO, 1, 0, "Using Marsaglia Generator with seeds: Z=%s, W=%s\n",
-            moduleParams.find<std::string>("seed_w").c_str(), moduleParams.find<std::string>("seed_z").c_str());
+        output->verbose(
+            CALL_INFO, 1, 0, "Using Marsaglia Generator with seeds: Z=%s, W=%s\n", seed_w.c_str(), seed_z.c_str());
     }
     else {
         output->verbose(

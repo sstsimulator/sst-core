@@ -41,7 +41,10 @@ public:
         { "string_param",  "Check for string values",  "test" },
         { "scope.int32", "Check scoped params", "-1" },
         { "scope.bool", "Check scoped params", "true" },
-        { "scope.string", "Check scoped params", "test" }
+        { "scope.string", "Check scoped params", "test" },
+        { "array_param", "Check array values", "" },
+        { "set_param", "Check set values", "" },
+        { "map_param", "Check map values", "" }
     )
 
     // Optional since there is nothing to document

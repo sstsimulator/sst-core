@@ -2565,7 +2565,7 @@ Simulation::initialize_interactive_console(const std::string& type)
 
     if ( replay_file_.size() > 0 ) p.insert("replayFile", replay_file_);
 
-    interactive_ = factory->Create<InteractiveConsole>(actual_type, p);
+    interactive_ = factory->CreateWithParams<InteractiveConsole>(actual_type, p, p);
 }
 
 void

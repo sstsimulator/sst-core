@@ -65,7 +65,7 @@ coreTestSharedObjectsComponent::coreTestSharedObjectsComponent(SST::ComponentId_
 
     num_entities = params.find<int>("num_entities", 12);
 
-    bool full_initialization = params.find<bool>("full_initializion", "true");
+    bool full_initialization = params.find<bool>("full_initialization", "true");
 
     bool multiple_initializers = params.find<bool>("multiple_initializers", "false");
 

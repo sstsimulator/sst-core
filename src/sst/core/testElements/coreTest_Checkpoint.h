@@ -80,7 +80,7 @@ public:
 
     SST_ELI_DOCUMENT_PARAMS(
         { "starter", "Whether this component initiates the ping-pong", "T"},
-        { "count", "Number of times to bounce the message back and forth", "1000" },
+        { "counter", "Number of times to bounce the message back and forth", "1000" },
         { "test_string", "A test string", ""},
         { "clock_frequency", "Frequency for clock", "100kHz"},
         { "clock_duty_cycle", "Number of cycles to keep clock on and off", "10"},
