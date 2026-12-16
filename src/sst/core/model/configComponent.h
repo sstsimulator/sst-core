@@ -117,7 +117,7 @@ public:
 
     void setConfigGraphPointer(ConfigGraph* graph_ptr);
 
-    ~ConfigComponent() {}
+    ~ConfigComponent();
     ConfigComponent() :
         id(null_id),
         statLoadLevel(STATISTICLOADLEVELUNINITIALIZED),

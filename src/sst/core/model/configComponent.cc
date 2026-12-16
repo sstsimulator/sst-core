@@ -140,6 +140,13 @@ ConfigPortModule::enableStatistic(const std::string& statistic_name, const SST::
     }
 }
 
+ConfigComponent::~ConfigComponent()
+{
+    // A component owns its subcomponents.  ConfigGraph only deletes the top-level components.
+    for ( auto* sc : subComponents )
+        delete sc;
+}
+
 void
 ConfigComponent::print(std::ostream& os) const
 {
