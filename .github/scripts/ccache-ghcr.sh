@@ -98,6 +98,9 @@ do_restore() {
     if oras pull --output "${tmp}" "${ref}"; then
         tar -xf "${tmp}/${layer_file}" -C "${CCACHE_DIR}"
         ccache --show-stats
+        # The archive has the statistics of the earlier runs.  Zero them, so
+        # that the statistics at the end of the job are for this job only.
+        ccache --zero-stats
     else
         echo "::notice::no ccache at ${ref}; this build starts cold"
     fi
