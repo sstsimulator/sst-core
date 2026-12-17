@@ -16,6 +16,7 @@
 #include "sst/core/serialization/serializable.h"
 #include "sst/core/serialization/serializer.h"
 #include "sst/core/threadsafe.h"
+#include "sst/core/warnmacros.h"
 
 #include <cassert>
 #include <cstddef>
@@ -250,12 +251,20 @@ public:
      *
      * @return returns the previous state of the flag
      */
+#ifdef USE_PARAM_WARNINGS
     bool enableVerify(bool enable)
     {
         bool old       = verify_enabled;
         verify_enabled = enable;
         return old;
     }
+#else
+    // Verification is compiled out, so it is always enabled and can't be changed
+    bool enableVerify(bool UNUSED(enable))
+    {
+        return true;
+    }
+#endif
 
     /**
      * Enable, on a global scale, parameter verification.  Used
@@ -951,9 +960,12 @@ private:
     // Private data
     std::map<uint32_t, std::string>               my_data;
     std::vector<std::map<uint32_t, std::string>*> data;
-    std::vector<KeySet_t>                         allowedKeys;
-    bool                                          verify_enabled;
-    static bool                                   g_verify_enabled;
+#ifdef USE_PARAM_WARNINGS
+    // Only used for undocumented parameter warnings
+    std::vector<KeySet_t> allowedKeys;
+    bool                  verify_enabled = true;
+#endif
+    static bool g_verify_enabled;
 
     static uint32_t getKey(const std::string& str);
 

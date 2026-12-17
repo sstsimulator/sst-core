@@ -56,29 +56,32 @@ Params::empty() const
 }
 
 Params::Params() :
-    my_data(),
-    verify_enabled(true)
+    my_data()
 {
     data.push_back(&my_data);
 }
 
 Params::Params(const Params& old) :
     my_data(old.my_data),
-    data(old.data),
-    allowedKeys(old.allowedKeys),
-    verify_enabled(old.verify_enabled)
+    data(old.data)
 {
     data[0] = &my_data;
+#ifdef USE_PARAM_WARNINGS
+    allowedKeys    = old.allowedKeys;
+    verify_enabled = old.verify_enabled;
+#endif
 }
 
 Params&
 Params::operator=(const Params& old)
 {
-    my_data        = old.my_data;
-    data           = old.data;
-    data[0]        = &my_data;
+    my_data = old.my_data;
+    data    = old.data;
+    data[0] = &my_data;
+#ifdef USE_PARAM_WARNINGS
     verify_enabled = old.verify_enabled;
     allowedKeys    = old.allowedKeys;
+#endif
     return *this;
 }
 
@@ -227,8 +230,10 @@ Params::get_scoped_params(const std::string& scope) const
             }
         }
     }
+#ifdef USE_PARAM_WARNINGS
     ret.allowedKeys = allowedKeys;
     ret.enableVerify(verify_enabled);
+#endif
 
     return ret;
 }
@@ -243,19 +248,27 @@ Params::contains(const key_type& k) const
 }
 
 void
+#ifdef USE_PARAM_WARNINGS
 Params::pushAllowedKeys(const std::vector<std::string>& keys)
+#else
+Params::pushAllowedKeys(const std::vector<std::string>& UNUSED(keys))
+#endif
 {
+#ifdef USE_PARAM_WARNINGS
     KeySet_t key_set;
     for ( auto x : keys ) {
         key_set.insert(x);
     }
     allowedKeys.push_back(key_set);
+#endif
 }
 
 void
 Params::popAllowedKeys()
 {
+#ifdef USE_PARAM_WARNINGS
     allowedKeys.pop_back();
+#endif
 }
 
 void

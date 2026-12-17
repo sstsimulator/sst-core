@@ -2055,12 +2055,15 @@ coreTestSerialization::coreTestSerialization(ComponentId_t id, Params& params) :
         comp->addParameter("type", "sst.AccumulatorStatistic", true);
         comp->addParameter("rate", "5ns", true); // local value takes precedence over the shared set
         comp->addSharedParamSet("test_params_shared_set");
-        const Params& in = comp->params;
+        Params& in = comp->params;
+        in.enableVerify(false);
 
         // Expected: what the Params resolves to before serialization
         std::map<std::string, std::string> expected = { { "type", "sst.AccumulatorStatistic" }, { "rate", "5ns" },
             { "resetOnOutput", "true" } };
 
+        // check_keys() reads keys that aren't parameters of any element, so verification is turned off on the
+        // Params it checks
         auto check_keys = [&](const Params& p, const char* where) {
             std::set<std::string> keys = p.getKeys();
             for ( const auto& k : keys ) {
@@ -2092,6 +2095,7 @@ coreTestSerialization::coreTestSerialization(ComponentId_t id, Params& params) :
         Params restored;
         ser.start_unpacking(buffer.data(), size);
         SST_SER(restored);
+        restored.enableVerify(false);
         check_keys(restored, "after checkpoint serialization");
     }
     else if ( test == "stdmem" ) {
